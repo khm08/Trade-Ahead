@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade &amp; Ahead | NYSE Portfolio Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060b18;--bg2:#0d1526;--bg3:#111d35;
+  --card:rgba(255,255,255,0.033);--card-border:rgba(255,255,255,0.07);--card-hover:rgba(255,255,255,0.055);
+  --cyan:#00d4ff;--cyan-dim:rgba(0,212,255,0.12);
+  --gold:#f5a623;--gold-dim:rgba(245,166,35,0.12);
+  --green:#00e676;--green-dim:rgba(0,230,118,0.12);
+  --red:#ff4d6d;--red-dim:rgba(255,77,109,0.12);
+  --purple:#a78bfa;
+  --text:#e2e8f0;--text2:#8899b4;--text3:#4a5a75;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 10%,rgba(0,212,255,0.06) 0%,transparent 60%),radial-gradient(ellipse 50% 35% at 80% 80%,rgba(167,139,250,0.05) 0%,transparent 60%),radial-gradient(ellipse 40% 30% at 60% 40%,rgba(245,166,35,0.04) 0%,transparent 50%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1580px;margin:0 auto;padding:0 24px 56px}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0 22px;border-bottom:1px solid var(--card-border);margin-bottom:32px}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-mark{width:46px;height:46px;background:linear-gradient(135deg,#00d4ff,#0050cc);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;box-shadow:0 0 24px rgba(0,212,255,0.35),0 4px 16px rgba(0,0,0,0.5);letter-spacing:-0.5px;font-family:'JetBrains Mono',monospace}
+.logo-text h1{font-size:20px;font-weight:800;letter-spacing:-0.5px;line-height:1}
+.logo-text p{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.hdr-right{display:flex;align-items:center;gap:28px}
+.live-badge{display:flex;align-items:center;gap:7px;background:var(--green-dim);border:1px solid rgba(0,230,118,0.2);border-radius:100px;padding:6px 14px;font-size:10px;font-weight:700;color:var(--green);letter-spacing:1.5px;text-transform:uppercase}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hdr-date{font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace}
+.mkt-stats{display:flex;gap:24px;align-items:center}
+.mkt-item .lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px}
+.mkt-item .val{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.pos{color:var(--green)}.neg{color:var(--red)}.cyan{color:var(--cyan)}.gold{color:var(--gold)}
+
+/* SECTION TITLE */
+.sec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--text3);margin-bottom:16px;display:flex;align-items:center;gap:12px;padding-top:8px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--card-border)}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:32px}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:22px 20px;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s,background .25s;cursor:default}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,.35);background:var(--card-hover)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:18px 18px 0 0}
+.kpi.k1::before{background:linear-gradient(90deg,#00d4ff,#0070ff)}
+.kpi.k2::before{background:linear-gradient(90deg,#f5a623,#ff5722)}
+.kpi.k3::before{background:linear-gradient(90deg,#00e676,#00bcd4)}
+.kpi.k4::before{background:linear-gradient(90deg,#a78bfa,#ec4899)}
+.kpi.k5::before{background:linear-gradient(90deg,#facc15,#00e676)}
+.kpi.k6::before{background:linear-gradient(90deg,#818cf8,#00d4ff)}
+.kpi-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:14px}
+.k1 .kpi-ico{background:var(--cyan-dim)} .k2 .kpi-ico{background:var(--gold-dim)}
+.k3 .kpi-ico{background:var(--green-dim)} .k4 .kpi-ico{background:rgba(167,139,250,.12)}
+.k5 .kpi-ico{background:rgba(250,204,21,.12)} .k6 .kpi-ico{background:rgba(129,140,248,.12)}
+.kpi-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:6px}
+.kpi-val{font-size:27px;font-weight:900;letter-spacing:-1.5px;font-family:'JetBrains Mono',monospace;line-height:1}
+.k1 .kpi-val{color:var(--cyan)} .k2 .kpi-val{color:var(--gold)}
+.k3 .kpi-val{color:var(--green)} .k4 .kpi-val{color:var(--purple)}
+.k5 .kpi-val{color:#facc15} .k6 .kpi-val{color:#818cf8}
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:5px}
+.kpi-chip{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:100px;margin-top:9px}
+.kpi-chip.up{background:var(--green-dim);color:var(--green)}
+.kpi-chip.dn{background:var(--red-dim);color:var(--red)}
+
+/* CHARTS */
+.row{display:grid;gap:18px;margin-bottom:18px}
+.row.c3{grid-template-columns:1fr 1.55fr 1fr}
+.row.c2{grid-template-columns:1.45fr 1fr}
+.row.c22{grid-template-columns:1fr 1fr}
+@media(max-width:1050px){.row.c3,.row.c2,.row.c22{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:24px;transition:box-shadow .3s}
+.card:hover{box-shadow:0 8px 40px rgba(0,0,0,.22)}
+.card-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.card-hdr-l .title{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.card-hdr-l .sub{font-size:11px;color:var(--text3);margin-top:3px}
+.badge{font-size:9px;font-weight:700;padding:4px 10px;border-radius:100px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.badge.b-blue{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(0,212,255,.15)}
+.badge.b-gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,166,35,.15)}
+.badge.b-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,230,118,.15)}
+.badge.b-purple{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.badge.b-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,77,109,.15)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;max-height:460px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead tr{border-bottom:1px solid var(--card-border);position:sticky;top:0;background:var(--bg2);z-index:10}
+thead th{text-align:left;padding:10px 12px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);white-space:nowrap}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.025);transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tbody td{padding:10px 12px;white-space:nowrap}
+.tk{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(0,212,255,.15);border-radius:6px;padding:2px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
+.sec-tag{background:rgba(255,255,255,.05);border-radius:4px;padding:2px 6px;font-size:10px;color:var(--text3)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.rk{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);width:22px;text-align:right}
+
+/* MOVERS */
+.movers-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.movers-grid{grid-template-columns:1fr}}
+.mv{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:rgba(255,255,255,.022);border:1px solid var(--card-border);border-radius:10px;transition:background .2s}
+.mv:hover{background:rgba(255,255,255,.045)}
+.mv-l{display:flex;flex-direction:column;gap:2px}
+.mv-tk{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--cyan)}
+.mv-co{font-size:10px;color:var(--text3);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-pct{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800}
+
+/* FOOTER */
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--text3)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .55s ease forwards;opacity:0}
+.fu1{animation-delay:.05s}.fu2{animation-delay:.12s}.fu3{animation-delay:.18s}
+.fu4{animation-delay:.24s}.fu5{animation-delay:.3s}.fu6{animation-delay:.38s}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="fu fu1">
+  <div class="logo">
+    <div class="logo-mark">T&amp;A</div>
+    <div class="logo-text">
+      <h1>Trade &amp; Ahead</h1>
+      <p>NYSE Portfolio Intelligence</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="mkt-stats">
+      <div class="mkt-item"><div class="lbl">Coverage</div><div class="val cyan">340 Stocks</div></div>
+      <div class="mkt-item"><div class="lbl">Sectors</div><div class="val gold">11</div></div>
+      <div class="mkt-item"><div class="lbl">Avg 13W Return</div><div class="val pos">+4.08%</div></div>
+    </div>
+    <div class="live-badge"><div class="live-dot"></div>Live</div>
+    <div class="hdr-date" id="hdrDate"></div>
+  </div>
+</header>
+
+<!-- KPI CARDS -->
+<div class="sec-title fu fu2">Key Performance Indicators</div>
+<div class="kpi-grid fu fu2">
+  <div class="kpi k1">
+    <div class="kpi-ico">&#128201;</div>
+    <div class="kpi-lbl">Total Net Income</div>
+    <div class="kpi-val">$<span class="ctr" data-t="624.9" data-d="1">0</span>B</div>
+    <div class="kpi-sub">Aggregate profitable earnings</div>
+    <span class="kpi-chip up">&#9650; Portfolio earnings</span>
+  </div>
+  <div class="kpi k2">
+    <div class="kpi-ico">&#128200;</div>
+    <div class="kpi-lbl">Avg P/E Ratio</div>
+    <div class="kpi-val"><span class="ctr" data-t="29.3" data-d="1">0</span>x</div>
+    <div class="kpi-sub">Market valuation multiple</div>
+    <span class="kpi-chip up">&#9650; Growth premium</span>
+  </div>
+  <div class="kpi k3">
+    <div class="kpi-ico">&#127381;</div>
+    <div class="kpi-lbl">Avg ROE</div>
+    <div class="kpi-val"><span class="ctr" data-t="39.6" data-d="1">0</span>%</div>
+    <div class="kpi-sub">Return on shareholders equity</div>
+    <span class="kpi-chip up">&#9650; Strong efficiency</span>
+  </div>
+  <div class="kpi k4">
+    <div class="kpi-ico">&#128250;</div>
+    <div class="kpi-lbl">Avg Price Change</div>
+    <div class="kpi-val">+<span class="ctr" data-t="4.08" data-d="2">0</span>%</div>
+    <div class="kpi-sub">13-week portfolio performance</div>
+    <span class="kpi-chip up">&#9650; Broad market rally</span>
+  </div>
+  <div class="kpi k5">
+    <div class="kpi-ico">&#128176;</div>
+    <div class="kpi-lbl">Avg EPS</div>
+    <div class="kpi-val">$<span class="ctr" data-t="4.02" data-d="2">0</span></div>
+    <div class="kpi-sub">Earnings per share (profitable)</div>
+    <span class="kpi-chip up">&#9650; Solid earnings</span>
+  </div>
+  <div class="kpi k6">
+    <div class="kpi-ico">&#9889;</div>
+    <div class="kpi-lbl">Avg Volatility</div>
+    <div class="kpi-val"><span class="ctr" data-t="1.53" data-d="2">0</span>&#963;</div>
+    <div class="kpi-sub">Price std dev over 13 weeks</div>
+    <span class="kpi-chip dn">&#9660; Moderate risk level</span>
+  </div>
+</div>
+
+<!-- ROW 1 -->
+<div class="sec-title fu fu3">Market Overview</div>
+<div class="row c3 fu fu3">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">Sector Allocation</div><div class="sub">340 companies &bull; 11 sectors</div></div>
+      <span class="badge b-blue">NYSE</span>
+    </div>
+    <div style="height:290px;display:flex;align-items:center;justify-content:center"><canvas id="donut"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">Top 10 Companies by Net Income</div><div class="sub">Annual net income in billions USD</div></div>
+      <span class="badge b-gold">Earnings</span>
+    </div>
+    <div style="height:290px"><canvas id="topNI"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">Sector Performance</div><div class="sub">Avg 13-week price change by sector</div></div>
+      <span class="badge b-green">Return</span>
+    </div>
+    <div style="height:290px"><canvas id="sectorPC"></canvas></div>
+  </div>
+</div>
+
+<!-- ROW 2 -->
+<div class="sec-title fu fu4">Valuation &amp; Profitability</div>
+<div class="row c2 fu fu4">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">P/E Ratio vs Return on Equity</div><div class="sub">Bubble size = volatility &mdash; 318 companies plotted</div></div>
+      <span class="badge b-blue">Scatter</span>
+    </div>
+    <div style="height:330px"><canvas id="scatter"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">Sector ROE &amp; P/E Comparison</div><div class="sub">Average metrics per sector</div></div>
+      <span class="badge b-gold">Metrics</span>
+    </div>
+    <div style="height:330px"><canvas id="sectorRoe"></canvas></div>
+  </div>
+</div>
+
+<!-- ROW 3 -->
+<div class="sec-title fu fu5">Top Performers &amp; Market Movers</div>
+<div class="row c22 fu fu5">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">&#127775; Top Gainers</div><div class="sub">Best 13-week price performance</div></div>
+      <span class="badge b-green">Gainers</span>
+    </div>
+    <div id="gainers" class="movers-grid"></div>
+    <div class="card-hdr" style="margin-top:22px">
+      <div class="card-hdr-l"><div class="title">&#128308; Biggest Decliners</div><div class="sub">Worst 13-week performance</div></div>
+      <span class="badge b-red">Losers</span>
+    </div>
+    <div id="losers" class="movers-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">Top 20 — Highest Earning Companies</div><div class="sub">Ranked by annual net income</div></div>
+      <span class="badge b-blue">Rankings</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Ticker</th><th>Company</th><th>Sector</th><th>Net Income</th><th>P/E</th><th>EPS</th><th>13W</th></tr></thead>
+        <tbody id="t20"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 4 -->
+<div class="sec-title fu fu6">Sector Deep Dive</div>
+<div class="row c22 fu fu6">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">Net Income by Sector</div><div class="sub">Total profitable earnings per sector ($B)</div></div>
+      <span class="badge b-green">Income</span>
+    </div>
+    <div style="height:280px"><canvas id="sectorNI"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-hdr-l"><div class="title">Volatility Radar by Sector</div><div class="sub">Average price standard deviation</div></div>
+      <span class="badge b-purple">Risk</span>
+    </div>
+    <div style="height:280px"><canvas id="radar"></canvas></div>
+  </div>
+</div>
+
+<footer>
+  <div>Trade &amp; Ahead &mdash; NYSE Portfolio Intelligence</div>
+  <div style="font-family:'JetBrains Mono',monospace">340 stocks &bull; 11 sectors &bull; 15 financial metrics</div>
+  <div>Data: New York Stock Exchange</div>
+</footer>
+</div>
+
+<script>
+const SS = {"Industrials":{"count":53,"totalNetIncome":91.9,"avgPriceChange":2.83,"avgROE":39.6,"avgPE":18.3},"Health Care":{"count":40,"totalNetIncome":81.5,"avgPriceChange":9.59,"avgROE":27.8,"avgPE":35.0},"Information Technology":{"count":33,"totalNetIncome":60.7,"avgPriceChange":7.22,"avgROE":21.8,"avgPE":32.8},"Consumer Staples":{"count":19,"totalNetIncome":47.9,"avgPriceChange":8.69,"avgROE":62.1,"avgPE":25.5},"Utilities":{"count":24,"totalNetIncome":27.4,"avgPriceChange":0.8,"avgROE":9.9,"avgPE":18.7},"Financials":{"count":49,"totalNetIncome":156.9,"avgPriceChange":3.87,"avgROE":14.4,"avgPE":16.0},"Real Estate":{"count":27,"totalNetIncome":15.9,"avgPriceChange":6.2,"avgROE":12.4,"avgPE":43.1},"Materials":{"count":20,"totalNetIncome":17.7,"avgPriceChange":5.59,"avgROE":33.0,"avgPE":24.6},"Consumer Discretionary":{"count":40,"totalNetIncome":55.2,"avgPriceChange":5.85,"avgROE":30.9,"avgPE":22.6},"Energy":{"count":30,"totalNetIncome":34.2,"avgPriceChange":-10.23,"avgROE":42.6,"avgPE":72.9},"Telecommunications Services":{"count":5,"totalNetIncome":35.5,"avgPriceChange":6.96,"avgROE":32.6,"avgPE":12.2}};
+const TOP20 = [{"ticker":"JPM","company":"JPMorgan Chase & Co.","sector":"Financials","subIndustry":"Banks","price":66.03,"priceChange":8.03,"volatility":1.13,"roe":10.0,"cashRatio":99.0,"netCashFlow":-7341000000.0,"netIncome":24442000000.0,"eps":6.05,"sharesOut":4040000000.0,"pe":10.91,"pb":-1.89},{"ticker":"WFC","company":"Wells Fargo","sector":"Financials","subIndustry":"Banks","price":54.36,"priceChange":5.53,"volatility":0.97,"roe":12.0,"cashRatio":99.0,"netCashFlow":-460000000.0,"netIncome":22894000000.0,"eps":4.18,"sharesOut":5477033493.0,"pe":13.0,"pb":-0.94},{"ticker":"GILD","company":"Gilead Sciences","sector":"Health Care","subIndustry":"Biotechnology","price":101.19,"priceChange":2.69,"volatility":1.494,"roe":98.0,"cashRatio":148.0,"netCashFlow":2824000000.0,"netIncome":18108000000.0,"eps":12.37,"sharesOut":1463864188.0,"pe":8.18,"pb":3.16},{"ticker":"VZ","company":"Verizon Communications","sector":"Telecommunications Services","subIndustry":"Integrated Telecommunications Services","price":46.22,"priceChange":6.28,"volatility":0.843,"roe":109.0,"cashRatio":14.0,"netCashFlow":-6128000000.0,"netIncome":17879000000.0,"eps":4.38,"sharesOut":4081963470.0,"pe":10.55,"pb":-26.38},{"ticker":"C","company":"Citigroup Inc.","sector":"Financials","subIndustry":"Banks","price":51.75,"priceChange":4.71,"volatility":1.262,"roe":8.0,"cashRatio":99.0,"netCashFlow":-11208000000.0,"netIncome":17242000000.0,"eps":5.41,"sharesOut":3187060998.0,"pe":9.57,"pb":-1.17},{"ticker":"XOM","company":"Exxon Mobil Corp.","sector":"Energy","subIndustry":"Integrated Oil & Gas","price":77.95,"priceChange":3.66,"volatility":1.37,"roe":9.0,"cashRatio":7.0,"netCashFlow":-911000000.0,"netIncome":16150000000.0,"eps":3.85,"sharesOut":4194805195.0,"pe":20.25,"pb":-2.71},{"ticker":"BAC","company":"Bank of America Corp","sector":"Financials","subIndustry":"Banks","price":16.83,"priceChange":8.44,"volatility":1.419,"roe":6.0,"cashRatio":99.0,"netCashFlow":20764000000.0,"netIncome":15888000000.0,"eps":4.18,"sharesOut":845069512.2,"pe":13.0,"pb":-0.94},{"ticker":"T","company":"AT&T Inc","sector":"Telecommunications Services","subIndustry":"Integrated Telecommunications Services","price":34.41,"priceChange":5.94,"volatility":0.859,"roe":11.0,"cashRatio":11.0,"netCashFlow":-3482000000.0,"netIncome":13345000000.0,"eps":2.37,"sharesOut":5630801688.0,"pe":14.52,"pb":-23.54},{"ticker":"IBM","company":"International Business Machines","sector":"Information Technology","subIndustry":"IT Consulting & Other Services","price":137.62,"priceChange":-5.29,"volatility":1.083,"roe":92.0,"cashRatio":24.0,"netCashFlow":-790000000.0,"netIncome":13190000000.0,"eps":13.48,"sharesOut":978486646.9,"pe":10.21,"pb":4.85},{"ticker":"INTC","company":"Intel Corp.","sector":"Information Technology","subIndustry":"Semiconductors","price":34.45,"priceChange":14.04,"volatility":1.226,"roe":19.0,"cashRatio":162.0,"netCashFlow":12747000000.0,"netIncome":11420000000.0,"eps":2.41,"sharesOut":4738589212.0,"pe":14.29,"pb":3.95},{"ticker":"GM","company":"General Motors","sector":"Consumer Discretionary","subIndustry":"Automobile Manufacturers","price":34.01,"priceChange":12.28,"volatility":1.345,"roe":24.0,"cashRatio":33.0,"netCashFlow":-3857000000.0,"netIncome":9687000000.0,"eps":6.11,"sharesOut":1585433715.0,"pe":5.57,"pb":-4.89},{"ticker":"DIS","company":"The Walt Disney Company","sector":"Consumer Discretionary","subIndustry":"Broadcasting & Cable TV","price":105.08,"priceChange":2.05,"volatility":1.188,"roe":19.0,"cashRatio":26.0,"netCashFlow":848000000.0,"netIncome":8382000000.0,"eps":4.95,"sharesOut":1693333333.0,"pe":21.23,"pb":-3.99},{"ticker":"AAL","company":"American Airlines Group","sector":"Industrials","subIndustry":"Airlines","price":42.35,"priceChange":10.0,"volatility":1.687,"roe":135.0,"cashRatio":51.0,"netCashFlow":-604000000.0,"netIncome":7610000000.0,"eps":11.39,"sharesOut":668129938.5,"pe":3.72,"pb":-8.78},{"ticker":"UTX","company":"United Technologies","sector":"Industrials","subIndustry":"Industrial Conglomerates","price":96.07,"priceChange":8.07,"volatility":0.949,"roe":28.0,"cashRatio":31.0,"netCashFlow":1630000000.0,"netIncome":7608000000.0,"eps":8.72,"sharesOut":872477064.2,"pe":11.02,"pb":-13.2},{"ticker":"F","company":"Ford Motor","sector":"Consumer Discretionary","subIndustry":"Automobile Manufacturers","price":14.09,"priceChange":2.4,"volatility":1.151,"roe":26.0,"cashRatio":43.0,"netCashFlow":3515000000.0,"netIncome":7373000000.0,"eps":1.86,"sharesOut":3963978495.0,"pe":7.58,"pb":5.11},{"ticker":"KO","company":"Coca Cola Company","sector":"Consumer Staples","subIndustry":"Soft Drinks","price":42.96,"priceChange":6.81,"volatility":0.89,"roe":29.0,"cashRatio":74.0,"netCashFlow":-1649000000.0,"netIncome":7351000000.0,"eps":1.69,"sharesOut":4349704142.0,"pe":25.42,"pb":-1.47},{"ticker":"UAL","company":"United Continental Holdings","sector":"Industrials","subIndustry":"Airlines","price":57.3,"priceChange":8.22,"volatility":1.748,"roe":82.0,"cashRatio":42.0,"netCashFlow":1004000000.0,"netIncome":7340000000.0,"eps":19.52,"sharesOut":376024590.2,"pe":2.94,"pb":-23.2},{"ticker":"MDLZ","company":"Mondelez International","sector":"Consumer Staples","subIndustry":"Packaged Foods & Meats","price":44.84,"priceChange":6.08,"volatility":1.322,"roe":26.0,"cashRatio":17.0,"netCashFlow":239000000.0,"netIncome":7267000000.0,"eps":4.49,"sharesOut":1618485523.0,"pe":9.99,"pb":-12.81},{"ticker":"PFE","company":"Pfizer Inc.","sector":"Health Care","subIndustry":"Pharmaceuticals","price":32.28,"priceChange":3.13,"volatility":1.239,"roe":11.0,"cashRatio":79.0,"netCashFlow":298000000.0,"netIncome":6960000000.0,"eps":1.13,"sharesOut":6159292035.0,"pe":28.57,"pb":-4.21},{"ticker":"AMGN","company":"Amgen Inc","sector":"Health Care","subIndustry":"Biotechnology","price":162.33,"priceChange":17.16,"volatility":1.63,"roe":25.0,"cashRatio":362.0,"netCashFlow":413000000.0,"netIncome":6939000000.0,"eps":9.15,"sharesOut":758360655.7,"pe":17.74,"pb":24.01}];
+const GAINERS = [{"ticker":"FSLR","company":"First Solar Inc","sector":"Information Technology","subIndustry":"Semiconductors","price":65.99,"priceChange":55.05,"volatility":2.075,"roe":10.0,"cashRatio":190.0,"netCashFlow":-355228000.0,"netIncome":546421000.0,"eps":5.42,"sharesOut":100815682.7,"pe":12.18,"pb":22.56},{"ticker":"DD","company":"Du Pont (E.I.)","sector":"Materials","subIndustry":"Diversified Chemicals","price":66.6,"priceChange":37.49,"volatility":1.578,"roe":20.0,"cashRatio":60.0,"netCashFlow":-1610000000.0,"netIncome":1953000000.0,"eps":2.17,"sharesOut":900000000.0,"pe":30.69,"pb":3.25},{"ticker":"TRIP","company":"TripAdvisor","sector":"Consumer Discretionary","subIndustry":"Internet & Direct Marketing Retail","price":85.25,"priceChange":34.8,"volatility":1.578,"roe":14.0,"cashRatio":212.0,"netCashFlow":159000000.0,"netIncome":198000000.0,"eps":1.38,"sharesOut":143478260.9,"pe":61.78,"pb":2.63},{"ticker":"MYL","company":"Mylan N.V.","sector":"Health Care","subIndustry":"Pharmaceuticals","price":54.07,"priceChange":33.18,"volatility":2.299,"roe":9.0,"cashRatio":30.0,"netCashFlow":1010500000.0,"netIncome":847600000.0,"eps":1.58,"sharesOut":1633015873.0,"pe":33.43,"pb":-4.21},{"ticker":"AMZN","company":"Amazon.com Inc","sector":"Consumer Discretionary","subIndustry":"Internet & Direct Marketing Retail","price":675.89,"priceChange":32.27,"volatility":1.46,"roe":4.0,"cashRatio":58.0,"netCashFlow":1333000000.0,"netIncome":596000000.0,"eps":1.28,"sharesOut":465625000.0,"pe":528.04,"pb":3.9},{"ticker":"MAT","company":"Mattel Inc.","sector":"Consumer Discretionary","subIndustry":"Leisure Products","price":27.17,"priceChange":30.63,"volatility":1.922,"roe":14.0,"cashRatio":54.0,"netCashFlow":-78836000.0,"netIncome":369416000.0,"eps":1.08,"sharesOut":342051851.9,"pe":25.16,"pb":4.54},{"ticker":"WYNN","company":"Wynn Resorts Ltd","sector":"Consumer Discretionary","subIndustry":"Casinos & Gaming","price":69.19,"priceChange":29.5,"volatility":3.795,"roe":174.0,"cashRatio":198.0,"netCashFlow":-102075000.0,"netIncome":195290000.0,"eps":1.93,"sharesOut":101186528.5,"pe":35.85,"pb":12.7},{"ticker":"AMAT","company":"Applied Materials Inc","sector":"Information Technology","subIndustry":"Semiconductor Equipment","price":18.67,"priceChange":26.83,"volatility":1.46,"roe":18.0,"cashRatio":131.0,"netCashFlow":1795000000.0,"netIncome":1377000000.0,"eps":1.13,"sharesOut":1218584071.0,"pe":16.52,"pb":3.86},{"ticker":"ALB","company":"Albemarle Corp","sector":"Materials","subIndustry":"Specialty Chemicals","price":56.01,"priceChange":26.46,"volatility":1.974,"roe":10.0,"cashRatio":13.0,"netCashFlow":-2276034000.0,"netIncome":334906000.0,"eps":3.01,"sharesOut":111264451.8,"pe":18.61,"pb":-13.65},{"ticker":"LVLT","company":"Level 3 Communications","sector":"Telecommunications Services","subIndustry":"Alternative Carriers","price":54.36,"priceChange":24.71,"volatility":1.457,"roe":34.0,"cashRatio":61.0,"netCashFlow":274000000.0,"netIncome":3433000000.0,"eps":9.71,"sharesOut":353553038.1,"pe":5.6,"pb":-2.25}];
+const LOSERS = [{"ticker":"KMI","company":"Kinder Morgan","sector":"Energy","subIndustry":"Oil & Gas Refining & Marketing & Transportation","price":14.92,"priceChange":-47.13,"volatility":3.139,"roe":1.0,"cashRatio":7.0,"netCashFlow":-86000000.0,"netIncome":253000000.0,"eps":0.1,"sharesOut":2530000000.0,"pe":149.2,"pb":-1.89},{"ticker":"SWN","company":"Southwestern Energy","sector":"Energy","subIndustry":"Oil & Gas Exploration & Production","price":7.11,"priceChange":-44.8,"volatility":4.58,"roe":200.0,"cashRatio":2.0,"netCashFlow":-38000000.0,"netIncome":-4556000000.0,"eps":-6.07,"sharesOut":402141680.4,"pe":93.09,"pb":1.27},{"ticker":"CHK","company":"Chesapeake Energy","sector":"Energy","subIndustry":"Integrated Oil & Gas","price":4.5,"priceChange":-38.1,"volatility":4.56,"roe":687.0,"cashRatio":22.0,"netCashFlow":-3283000000.0,"netIncome":-14685000000.0,"eps":-22.43,"sharesOut":654703522.1,"pe":28.41,"pb":-1.84},{"ticker":"CMG","company":"Chipotle Mexican Grill","sector":"Consumer Discretionary","subIndustry":"Restaurants","price":479.85,"priceChange":-33.13,"volatility":2.474,"roe":22.0,"cashRatio":237.0,"netCashFlow":-171460000.0,"netIncome":475602000.0,"eps":15.3,"sharesOut":31085098.04,"pe":31.36,"pb":17.2},{"ticker":"FCX","company":"Freeport-McMoran Cp & Gld","sector":"Materials","subIndustry":"Copper","price":6.77,"priceChange":-31.69,"volatility":3.796,"roe":155.0,"cashRatio":5.0,"netCashFlow":-240000000.0,"netIncome":-12156000000.0,"eps":-11.31,"sharesOut":1074801061.0,"pe":22.81,"pb":2.94}];
+const SCATTER = [{"t":"AAL","x":3.7,"y":135.0,"r":1.69,"sec":"Industrials","co":"American Airlines Group"},{"t":"ABBV","x":18.8,"y":130.0,"r":2.2,"sec":"Health Care","co":"AbbVie"},{"t":"ABT","x":15.3,"y":21.0,"r":1.27,"sec":"Health Care","co":"Abbott Laboratories"},{"t":"ADBE","x":74.6,"y":9.0,"r":1.36,"sec":"Information Technology","co":"Adobe Systems Inc"},{"t":"ADM","x":12.3,"y":10.0,"r":1.52,"sec":"Consumer Staples","co":"Archer-Daniels-Midland Co"},{"t":"ADS","x":31.0,"y":30.0,"r":1.12,"sec":"Information Technology","co":"Alliance Data Systems"},{"t":"AEE","x":16.6,"y":9.0,"r":1.12,"sec":"Utilities","co":"Ameren Corp"},{"t":"AEP","x":18.5,"y":11.0,"r":1.07,"sec":"Utilities","co":"American Electric Power"},{"t":"AFL","x":10.2,"y":14.0,"r":1.05,"sec":"Financials","co":"AFLAC Inc"},{"t":"AIG","x":36.7,"y":2.0,"r":1.11,"sec":"Financials","co":"American International Group, Inc."},{"t":"AIV","x":26.3,"y":15.0,"r":1.16,"sec":"Real Estate","co":"Apartment Investment & Mgmt"},{"t":"AIZ","x":38.7,"y":3.0,"r":1.11,"sec":"Financials","co":"Assurant Inc"},{"t":"AJG","x":19.8,"y":10.0,"r":1.05,"sec":"Financials","co":"Arthur J. Gallagher & Co."},{"t":"AKAM","x":29.2,"y":10.0,"r":1.39,"sec":"Information Technology","co":"Akamai Technologies Inc"},{"t":"ALB","x":18.6,"y":10.0,"r":1.97,"sec":"Materials","co":"Albemarle Corp"},{"t":"ALK","x":12.2,"y":35.0,"r":1.77,"sec":"Industrials","co":"Alaska Air Group Inc"},{"t":"ALL","x":12.1,"y":11.0,"r":1.05,"sec":"Financials","co":"Allstate Corp"},{"t":"AMAT","x":16.5,"y":18.0,"r":1.46,"sec":"Information Technology","co":"Applied Materials Inc"},{"t":"AME","x":21.8,"y":18.0,"r":1.09,"sec":"Industrials","co":"AMETEK Inc"},{"t":"AMG","x":16.8,"y":18.0,"r":2.09,"sec":"Financials","co":"Affiliated Managers Group Inc"},{"t":"AMGN","x":17.7,"y":25.0,"r":1.63,"sec":"Health Care","co":"Amgen Inc"},{"t":"AMP","x":12.4,"y":22.0,"r":1.22,"sec":"Financials","co":"Ameriprise Financial"},{"t":"AMT","x":68.3,"y":10.0,"r":1.17,"sec":"Real Estate","co":"American Tower Corp A"},{"t":"AN","x":15.2,"y":19.0,"r":1.48,"sec":"Consumer Discretionary","co":"AutoNation Inc"},{"t":"ANTM","x":14.3,"y":11.0,"r":1.51,"sec":"Health Care","co":"Anthem Inc."},{"t":"AON","x":18.7,"y":23.0,"r":1.1,"sec":"Financials","co":"Aon plc"},{"t":"APC","x":93.1,"y":52.0,"r":2.44,"sec":"Energy","co":"Anadarko Petroleum Corp"},{"t":"APH","x":21.1,"y":24.0,"r":1.01,"sec":"Information Technology","co":"Amphenol Corp"},{"t":"ARNC","x":18.7,"y":3.0,"r":2.59,"sec":"Industrials","co":"Arconic Inc"},{"t":"ATVI","x":32.0,"y":11.0,"r":1.89,"sec":"Information Technology","co":"Activision Blizzard"},{"t":"AVB","x":33.2,"y":8.0,"r":1.13,"sec":"Real Estate","co":"AvalonBay Communities, Inc."},{"t":"AVGO","x":18.2,"y":29.0,"r":1.85,"sec":"Information Technology","co":"Broadcom"},{"t":"AWK","x":22.5,"y":9.0,"r":1.17,"sec":"Utilities","co":"American Water Works Company Inc"},{"t":"AXP","x":10.3,"y":25.0,"r":0.9,"sec":"Financials","co":"American Express Co"},{"t":"BA","x":19.2,"y":82.0,"r":1.16,"sec":"Industrials","co":"Boeing Company"},{"t":"BAC","x":13.0,"y":6.0,"r":1.42,"sec":"Financials","co":"Bank of America Corp"},{"t":"BAX","x":21.4,"y":11.0,"r":1.21,"sec":"Health Care","co":"Baxter International Inc."},{"t":"BBT","x":14.6,"y":8.0,"r":1.08,"sec":"Financials","co":"BB&T Corporation"},{"t":"BHI","x":93.1,"y":12.0,"r":2.56,"sec":"Energy","co":"Baker Hughes Inc"},{"t":"BIIB","x":19.9,"y":38.0,"r":1.83,"sec":"Health Care","co":"BIOGEN IDEC Inc."},{"t":"BK","x":15.1,"y":8.0,"r":1.2,"sec":"Financials","co":"The Bank of New York Mellon Corp."},{"t":"BLL","x":35.5,"y":22.0,"r":1.39,"sec":"Materials","co":"Ball Corp"},{"t":"BMY","x":73.2,"y":11.0,"r":1.5,"sec":"Health Care","co":"Bristol-Myers Squibb"},{"t":"BSX","x":31.5,"y":4.0,"r":1.49,"sec":"Health Care","co":"Boston Scientific"},{"t":"BWA","x":15.9,"y":17.0,"r":2.06,"sec":"Consumer Discretionary","co":"BorgWarner"},{"t":"BXP","x":33.6,"y":10.0,"r":1.09,"sec":"Real Estate","co":"Boston Properties"},{"t":"C","x":9.6,"y":8.0,"r":1.26,"sec":"Financials","co":"Citigroup Inc."},{"t":"CAT","x":19.2,"y":17.0,"r":1.49,"sec":"Industrials","co":"Caterpillar Inc."},{"t":"CB","x":13.4,"y":10.0,"r":0.94,"sec":"Financials","co":"Chubb Limited"},{"t":"CBG","x":21.1,"y":20.0,"r":1.3,"sec":"Real Estate","co":"CBRE Group"},{"t":"CCI","x":19.5,"y":21.0,"r":0.96,"sec":"Real Estate","co":"Crown Castle International Corp."},{"t":"CCL","x":24.1,"y":7.0,"r":1.35,"sec":"Consumer Discretionary","co":"Carnival Corp."},{"t":"CELG","x":59.3,"y":27.0,"r":2.0,"sec":"Health Care","co":"Celgene Corp."},{"t":"CF","x":13.7,"y":16.0,"r":2.37,"sec":"Materials","co":"CF Industries Holdings Inc"},{"t":"CFG","x":16.9,"y":4.0,"r":1.19,"sec":"Financials","co":"Citizens Financial Group"},{"t":"CHD","x":13.6,"y":20.0,"r":0.93,"sec":"Consumer Staples","co":"Church & Dwight"},{"t":"CHRW","x":17.6,"y":44.0,"r":1.19,"sec":"Industrials","co":"C. H. Robinson Worldwide"},{"t":"CI","x":17.9,"y":17.0,"r":1.59,"sec":"Health Care","co":"CIGNA Corp."},{"t":"CINF","x":15.3,"y":10.0,"r":0.94,"sec":"Financials","co":"Cincinnati Financial"},{"t":"CMA","x":14.3,"y":7.0,"r":1.56,"sec":"Financials","co":"Comerica Inc."},{"t":"CME","x":24.4,"y":6.0,"r":1.32,"sec":"Financials","co":"CME Group Inc."},{"t":"CMG","x":31.4,"y":22.0,"r":2.47,"sec":"Consumer Discretionary","co":"Chipotle Mexican Grill"},{"t":"CMI","x":11.2,"y":19.0,"r":1.47,"sec":"Industrials","co":"Cummins Inc."},{"t":"CMS","x":19.0,"y":14.0,"r":1.04,"sec":"Utilities","co":"CMS Energy"},{"t":"CNC","x":22.0,"y":16.0,"r":2.3,"sec":"Health Care","co":"Centene Corporation"},{"t":"CNP","x":17.3,"y":20.0,"r":1.39,"sec":"Utilities","co":"CenterPoint Energy"},{"t":"COF","x":10.1,"y":9.0,"r":1.36,"sec":"Financials","co":"Capital One Financial"},{"t":"COG","x":93.1,"y":6.0,"r":3.06,"sec":"Energy","co":"Cabot Oil & Gas"},{"t":"COO","x":34.0,"y":8.0,"r":1.55,"sec":"Health Care","co":"The Cooper Companies"},{"t":"CSX","x":13.0,"y":17.0,"r":1.63,"sec":"Industrials","co":"CSX Corp."},{"t":"CTL","x":15.9,"y":6.0,"r":1.52,"sec":"Telecommunications Services","co":"CenturyLink Inc"},{"t":"CTSH","x":22.5,"y":17.0,"r":1.34,"sec":"Information Technology","co":"Cognizant Technology Solutions"},{"t":"CTXS","x":37.6,"y":16.0,"r":1.97,"sec":"Information Technology","co":"Citrix Systems"},{"t":"CVS","x":21.0,"y":14.0,"r":1.49,"sec":"Consumer Staples","co":"CVS Health"},{"t":"CVX","x":36.6,"y":3.0,"r":1.75,"sec":"Energy","co":"Chevron Corp."},{"t":"D","x":21.1,"y":15.0,"r":0.89,"sec":"Utilities","co":"Dominion Resources"},{"t":"DAL","x":8.9,"y":42.0,"r":1.44,"sec":"Industrials","co":"Delta Air Lines"},{"t":"DD","x":30.7,"y":20.0,"r":1.58,"sec":"Materials","co":"Du Pont (E.I.)"},{"t":"DE","x":14.8,"y":29.0,"r":1.55,"sec":"Industrials","co":"Deere & Co."},{"t":"DFS","x":10.4,"y":20.0,"r":1.16,"sec":"Financials","co":"Discover Financial Services"},{"t":"DGX","x":14.5,"y":15.0,"r":1.38,"sec":"Health Care","co":"Quest Diagnostics"},{"t":"DHR","x":14.6,"y":14.0,"r":1.19,"sec":"Industrials","co":"Danaher Corp."},{"t":"DIS","x":21.2,"y":19.0,"r":1.19,"sec":"Consumer Discretionary","co":"The Walt Disney Company"},{"t":"DISCA","x":20.8,"y":19.0,"r":1.69,"sec":"Consumer Discretionary","co":"Discovery Communications-A"},{"t":"DISCK","x":20.8,"y":19.0,"r":1.81,"sec":"Consumer Discretionary","co":"Discovery Communications-C"},{"t":"DLPH","x":16.9,"y":64.0,"r":1.44,"sec":"Consumer Discretionary","co":"Delphi Automotive"},{"t":"DLR","x":48.5,"y":7.0,"r":1.07,"sec":"Real Estate","co":"Digital Realty Trust"},{"t":"DNB","x":22.2,"y":15.0,"r":1.34,"sec":"Industrials","co":"Dun & Bradstreet"},{"t":"DOV","x":11.1,"y":24.0,"r":1.51,"sec":"Industrials","co":"Dover Corp."},{"t":"DPS","x":23.3,"y":35.0,"r":1.15,"sec":"Consumer Staples","co":"Dr Pepper Snapple Group"},{"t":"DUK","x":17.6,"y":7.0,"r":1.1,"sec":"Utilities","co":"Duke Energy"},{"t":"DVA","x":54.9,"y":6.0,"r":1.21,"sec":"Health Care","co":"DaVita Inc."},{"t":"EBAY","x":19.2,"y":26.0,"r":1.41,"sec":"Information Technology","co":"eBay Inc."},{"t":"ECL","x":33.8,"y":15.0,"r":1.08,"sec":"Materials","co":"Ecolab Inc."},{"t":"ED","x":15.8,"y":9.0,"r":1.07,"sec":"Utilities","co":"Consolidated Edison"},{"t":"EFX","x":30.9,"y":19.0,"r":1.08,"sec":"Industrials","co":"Equifax Inc."},{"t":"EIX","x":18.9,"y":10.0,"r":0.93,"sec":"Utilities","co":"Edison Int'l"},{"t":"EMN","x":11.8,"y":22.0,"r":1.41,"sec":"Materials","co":"Eastman Chemical"},{"t":"EOG","x":93.1,"y":35.0,"r":1.94,"sec":"Energy","co":"EOG Resources"},{"t":"EQIX","x":93.0,"y":7.0,"r":1.31,"sec":"Real Estate","co":"Equinix"},{"t":"EQR","x":34.4,"y":8.0,"r":1.06,"sec":"Real Estate","co":"Equity Residential"},{"t":"EQT","x":93.1,"y":2.0,"r":2.37,"sec":"Energy","co":"EQT Corporation"},{"t":"ES","x":18.4,"y":8.0,"r":1.23,"sec":"Utilities","co":"Eversource Energy"},{"t":"ESS","x":68.4,"y":4.0,"r":1.12,"sec":"Real Estate","co":"Essex Property Trust, Inc."},{"t":"ETFC","x":32.2,"y":5.0,"r":1.45,"sec":"Financials","co":"E*Trade"},{"t":"ETN","x":12.2,"y":13.0,"r":1.52,"sec":"Industrials","co":"Eaton Corporation"},{"t":"ETR","x":18.5,"y":2.0,"r":1.22,"sec":"Utilities","co":"Entergy Corp."},{"t":"EW","x":34.3,"y":20.0,"r":1.67,"sec":"Health Care","co":"Edwards Lifesciences"},{"t":"EXC","x":17.3,"y":9.0,"r":1.35,"sec":"Utilities","co":"Exelon Corp."},{"t":"EXPD","x":18.6,"y":27.0,"r":1.06,"sec":"Industrials","co":"Expeditors Int'l"},{"t":"EXPE","x":21.2,"y":16.0,"r":1.58,"sec":"Consumer Discretionary","co":"Expedia Inc."},{"t":"EXR","x":55.8,"y":19.0,"r":1.19,"sec":"Real Estate","co":"Extra Space Storage"},{"t":"F","x":7.6,"y":26.0,"r":1.15,"sec":"Consumer Discretionary","co":"Ford Motor"},{"t":"FAST","x":23.1,"y":29.0,"r":1.41,"sec":"Industrials","co":"Fastenal Co"},{"t":"FB","x":79.9,"y":8.0,"r":1.32,"sec":"Information Technology","co":"Facebook"},{"t":"FBHS","x":28.2,"y":13.0,"r":1.35,"sec":"Industrials","co":"Fortune Brands Home & Security"},{"t":"FCX","x":22.8,"y":155.0,"r":3.8,"sec":"Materials","co":"Freeport-McMoran Cp & Gld"},{"t":"FE","x":23.2,"y":5.0,"r":1.24,"sec":"Utilities","co":"FirstEnergy Corp"},{"t":"FIS","x":27.3,"y":7.0,"r":1.15,"sec":"Information Technology","co":"Fidelity National Information Services"},{"t":"FISV","x":30.1,"y":27.0,"r":0.9,"sec":"Information Technology","co":"Fiserv Inc"},{"t":"FLIR","x":16.2,"y":15.0,"r":1.76,"sec":"Information Technology","co":"FLIR Systems"},{"t":"FLR","x":16.6,"y":14.0,"r":1.77,"sec":"Industrials","co":"Fluor Corp."},{"t":"FLS","x":20.9,"y":16.0,"r":1.78,"sec":"Industrials","co":"Flowserve Corporation"},{"t":"FMC","x":10.7,"y":26.0,"r":2.18,"sec":"Materials","co":"FMC Corporation"},{"t":"FRT","x":48.1,"y":13.0,"r":1.24,"sec":"Real Estate","co":"Federal Realty Investment Trust"},{"t":"FSLR","x":12.2,"y":10.0,"r":2.08,"sec":"Information Technology","co":"First Solar Inc"},{"t":"FTR","x":14.5,"y":3.0,"r":2.03,"sec":"Telecommunications Services","co":"Frontier Communications"},{"t":"GD","x":14.9,"y":28.0,"r":0.94,"sec":"Industrials","co":"General Dynamics"},{"t":"GGP","x":47.4,"y":17.0,"r":1.39,"sec":"Real Estate","co":"General Growth Properties Inc."},{"t":"GILD","x":8.2,"y":98.0,"r":1.49,"sec":"Health Care","co":"Gilead Sciences"},{"t":"GLW","x":17.9,"y":7.0,"r":1.58,"sec":"Information Technology","co":"Corning Inc."},{"t":"GM","x":5.6,"y":24.0,"r":1.34,"sec":"Consumer Discretionary","co":"General Motors"},{"t":"GPC","x":18.5,"y":22.0,"r":1.18,"sec":"Consumer Discretionary","co":"Genuine Parts"},{"t":"GRMN","x":15.6,"y":14.0,"r":1.67,"sec":"Consumer Discretionary","co":"Garmin Ltd."},{"t":"GT","x":28.7,"y":8.0,"r":1.52,"sec":"Consumer Discretionary","co":"Goodyear Tire & Rubber"},{"t":"GWW","x":17.3,"y":34.0,"r":1.35,"sec":"Industrials","co":"Grainger (W.W.) Inc."},{"t":"HAL","x":93.1,"y":4.0,"r":1.97,"sec":"Energy","co":"Halliburton Co."},{"t":"HAS","x":18.7,"y":27.0,"r":1.58,"sec":"Consumer Discretionary","co":"Hasbro Inc."},{"t":"HBAN","x":13.5,"y":11.0,"r":1.34,"sec":"Financials","co":"Huntington Bancshares"},{"t":"HCA","x":13.2,"y":28.0,"r":1.92,"sec":"Health Care","co":"HCA Holdings"},{"t":"HCN","x":28.9,"y":6.0,"r":1.34,"sec":"Real Estate","co":"Welltower Inc."},{"t":"HCP","x":33.6,"y":6.0,"r":1.28,"sec":"Real Estate","co":"HCP Inc."},{"t":"HES","x":28.4,"y":16.0,"r":2.4,"sec":"Energy","co":"Hess Corporation"},{"t":"HIG","x":10.7,"y":10.0,"r":1.15,"sec":"Financials","co":"Hartford Financial Svc.Gp."},{"t":"HOG","x":12.2,"y":41.0,"r":1.56,"sec":"Consumer Discretionary","co":"Harley-Davidson"},{"t":"HON","x":16.9,"y":26.0,"r":1.1,"sec":"Industrials","co":"Honeywell Int'l Inc."},{"t":"HPE","x":25.3,"y":7.0,"r":3.4,"sec":"Information Technology","co":"Hewlett Packard Enterprise"},{"t":"HPQ","x":25.3,"y":16.0,"r":2.37,"sec":"Information Technology","co":"HP Inc."},{"t":"HRL","x":24.1,"y":17.0,"r":1.08,"sec":"Consumer Staples","co":"Hormel Foods Corp."},{"t":"HSIC","x":27.4,"y":17.0,"r":1.01,"sec":"Health Care","co":"Henry Schein"},{"t":"HST","x":69.7,"y":8.0,"r":1.59,"sec":"Real Estate","co":"Host Hotels & Resorts"},{"t":"HSY","x":24.1,"y":51.0,"r":1.19,"sec":"Consumer Staples","co":"The Hershey Company"},{"t":"HUM","x":20.9,"y":12.0,"r":1.61,"sec":"Health Care","co":"Humana Inc."},{"t":"IBM","x":10.2,"y":92.0,"r":1.08,"sec":"Information Technology","co":"International Business Machines"},{"t":"IFF","x":23.1,"y":26.0,"r":1.15,"sec":"Materials","co":"Intl Flavors & Fragrances"},{"t":"INTC","x":14.3,"y":19.0,"r":1.23,"sec":"Information Technology","co":"Intel Corp."},{"t":"IP","x":16.8,"y":24.0,"r":1.3,"sec":"Materials","co":"International Paper"},{"t":"IPG","x":21.0,"y":23.0,"r":1.14,"sec":"Consumer Discretionary","co":"Interpublic Group"},{"t":"IRM","x":46.6,"y":24.0,"r":1.3,"sec":"Real Estate","co":"Iron Mountain Incorporated"},{"t":"ISRG","x":34.4,"y":14.0,"r":1.13,"sec":"Health Care","co":"Intuitive Surgical Inc."},{"t":"ITW","x":18.0,"y":36.0,"r":1.14,"sec":"Industrials","co":"Illinois Tool Works"},{"t":"IVZ","x":14.8,"y":12.0,"r":1.58,"sec":"Financials","co":"Invesco Ltd."},{"t":"JBHT","x":19.9,"y":33.0,"r":1.22,"sec":"Industrials","co":"J. B. Hunt Transport Services"},{"t":"JEC","x":17.3,"y":7.0,"r":1.73,"sec":"Industrials","co":"Jacobs Engineering Group"},{"t":"JNPR","x":17.0,"y":14.0,"r":1.84,"sec":"Information Technology","co":"Juniper Networks"},{"t":"JPM","x":10.9,"y":10.0,"r":1.13,"sec":"Financials","co":"JPMorgan Chase & Co."},{"t":"KIM","x":13.2,"y":18.0,"r":1.23,"sec":"Real Estate","co":"Kimco Realty"},{"t":"KO","x":25.4,"y":29.0,"r":0.89,"sec":"Consumer Staples","co":"Coca Cola Company"},{"t":"KSU","x":16.9,"y":12.0,"r":2.07,"sec":"Industrials","co":"Kansas City Southern"},{"t":"LEG","x":18.2,"y":30.0,"r":1.2,"sec":"Industrials","co":"Leggett & Platt"},{"t":"LEN","x":12.6,"y":14.0,"r":1.57,"sec":"Consumer Discretionary","co":"Lennar Corp."},{"t":"LH","x":15.9,"y":9.0,"r":1.6,"sec":"Health Care","co":"Laboratory Corp. of America Holding"},{"t":"LKQ","x":20.8,"y":14.0,"r":1.43,"sec":"Consumer Discretionary","co":"LKQ Corporation"},{"t":"LLL","x":17.3,"y":6.0,"r":1.51,"sec":"Industrials","co":"L-3 Communications Holdings"},{"t":"LLY","x":37.1,"y":17.0,"r":1.44,"sec":"Health Care","co":"Lilly (Eli) & Co."},{"t":"LMT","x":18.7,"y":116.0,"r":0.9,"sec":"Industrials","co":"Lockheed Martin Corp."},{"t":"LNT","x":9.3,"y":10.0,"r":1.12,"sec":"Utilities","co":"Alliant Energy Corp"},{"t":"LUK","x":23.5,"y":2.0,"r":1.55,"sec":"Financials","co":"Leucadia National Corp."},{"t":"LUV","x":13.1,"y":30.0,"r":1.54,"sec":"Industrials","co":"Southwest Airlines"},{"t":"LVLT","x":5.6,"y":34.0,"r":1.46,"sec":"Telecommunications Services","co":"Level 3 Communications"},{"t":"LYB","x":9.0,"y":68.0,"r":1.61,"sec":"Materials","co":"LyondellBasell"},{"t":"MA","x":29.0,"y":63.0,"r":1.1,"sec":"Information Technology","co":"Mastercard Inc."},{"t":"MAA","x":20.6,"y":12.0,"r":1.18,"sec":"Real Estate","co":"Mid-America Apartments"},{"t":"MAC","x":26.2,"y":10.0,"r":1.17,"sec":"Real Estate","co":"Macerich"},{"t":"MAR","x":20.8,"y":24.0,"r":1.64,"sec":"Consumer Discretionary","co":"Marriott Int'l."},{"t":"MAT","x":25.2,"y":14.0,"r":1.92,"sec":"Consumer Discretionary","co":"Mattel Inc."},{"t":"MCD","x":24.5,"y":64.0,"r":0.73,"sec":"Consumer Discretionary","co":"McDonald's Corp."},{"t":"MCO","x":21.4,"y":167.0,"r":1.27,"sec":"Financials","co":"Moody's Corp"},{"t":"MDLZ","x":10.0,"y":26.0,"r":1.32,"sec":"Consumer Staples","co":"Mondelez International"},{"t":"MET","x":10.5,"y":8.0,"r":1.14,"sec":"Financials","co":"MetLife Inc."},{"t":"MHK","x":73.1,"y":13.0,"r":1.49,"sec":"Consumer Discretionary","co":"Mohawk Industries"},{"t":"MJN","x":24.1,"y":103.0,"r":1.72,"sec":"Consumer Staples","co":"Mead Johnson"},{"t":"MKC","x":27.2,"y":24.0,"r":1.03,"sec":"Consumer Staples","co":"McCormick & Co."},{"t":"MLM","x":31.7,"y":7.0,"r":2.16,"sec":"Materials","co":"Martin Marietta Materials"},{"t":"MMC","x":18.4,"y":25.0,"r":1.03,"sec":"Financials","co":"Marsh & McLennan"},{"t":"MMM","x":19.5,"y":42.0,"r":0.98,"sec":"Industrials","co":"3M Company"},{"t":"MNST","x":25.4,"y":11.0,"r":1.59,"sec":"Consumer Staples","co":"Monster Beverage"},{"t":"MO","x":21.8,"y":182.0,"r":0.96,"sec":"Consumer Staples","co":"Altria Group Inc"},{"t":"MOS","x":9.9,"y":10.0,"r":2.83,"sec":"Materials","co":"The Mosaic Company"},{"t":"MPC","x":9.8,"y":22.0,"r":1.99,"sec":"Energy","co":"Marathon Petroleum"},{"t":"MRK","x":33.4,"y":10.0,"r":1.28,"sec":"Health Care","co":"Merck & Co."},{"t":"MRO","x":93.1,"y":12.0,"r":3.33,"sec":"Energy","co":"Marathon Oil Corp."},{"t":"MTB","x":16.8,"y":7.0,"r":1.38,"sec":"Financials","co":"M&T Bank Corp."},{"t":"MTD","x":26.6,"y":61.0,"r":1.11,"sec":"Health Care","co":"Mettler Toledo"},{"t":"MUR","x":28.4,"y":43.0,"r":2.85,"sec":"Energy","co":"Murphy Oil"},{"t":"MYL","x":33.4,"y":9.0,"r":2.3,"sec":"Health Care","co":"Mylan N.V."},{"t":"NAVI","x":4.3,"y":25.0,"r":2.23,"sec":"Financials","co":"Navient"},{"t":"NBL","x":93.1,"y":24.0,"r":2.51,"sec":"Energy","co":"Noble Energy Inc"},{"t":"NDAQ","x":22.7,"y":8.0,"r":1.56,"sec":"Financials","co":"NASDAQ OMX Group"},{"t":"NEE","x":17.0,"y":12.0,"r":1.02,"sec":"Utilities","co":"NextEra Energy"},{"t":"NEM","x":41.8,"y":2.0,"r":2.54,"sec":"Materials","co":"Newmont Mining Corp. (Hldg. Co.)"},{"t":"NLSN","x":30.1,"y":13.0,"r":1.2,"sec":"Industrials","co":"Nielsen Holdings"},{"t":"NOV","x":93.1,"y":5.0,"r":1.95,"sec":"Energy","co":"National Oilwell Varco Inc."},{"t":"NSC","x":16.5,"y":13.0,"r":2.17,"sec":"Industrials","co":"Norfolk Southern Corp."},{"t":"NTRS","x":17.9,"y":11.0,"r":1.28,"sec":"Financials","co":"Northern Trust Corp."},{"t":"NUE","x":36.3,"y":5.0,"r":1.46,"sec":"Materials","co":"Nucor Corp."},{"t":"NWL","x":33.9,"y":19.0,"r":1.64,"sec":"Consumer Discretionary","co":"Newell Brands"},{"t":"O","x":47.4,"y":4.0,"r":1.1,"sec":"Real Estate","co":"Realty Income Corporation"},{"t":"OKE","x":21.1,"y":73.0,"r":3.56,"sec":"Energy","co":"ONEOK"},{"t":"OMC","x":17.1,"y":45.0,"r":1.07,"sec":"Consumer Discretionary","co":"Omnicom Group"},{"t":"ORLY","x":27.2,"y":47.0,"r":1.09,"sec":"Consumer Discretionary","co":"O'Reilly Automotive"},{"t":"OXY","x":93.1,"y":32.0,"r":1.59,"sec":"Energy","co":"Occidental Petroleum"},{"t":"PBCT","x":18.8,"y":5.0,"r":1.13,"sec":"Financials","co":"People's United Financial"},{"t":"PCAR","x":10.5,"y":23.0,"r":1.44,"sec":"Industrials","co":"PACCAR Inc."},{"t":"PCG","x":29.4,"y":5.0,"r":1.04,"sec":"Utilities","co":"PG&E Corp."},{"t":"PCLN","x":25.4,"y":29.0,"r":1.27,"sec":"Consumer Discretionary","co":"Priceline.com Inc"},{"t":"PEG","x":11.7,"y":13.0,"r":1.18,"sec":"Utilities","co":"Public Serv. Enterprise Inc."},{"t":"PEP","x":26.9,"y":45.0,"r":0.81,"sec":"Consumer Staples","co":"PepsiCo Inc."},{"t":"PFE","x":28.6,"y":11.0,"r":1.24,"sec":"Health Care","co":"Pfizer Inc."},{"t":"PFG","x":10.9,"y":13.0,"r":1.53,"sec":"Financials","co":"Principal Financial Group"},{"t":"PG","x":24.1,"y":17.0,"r":0.81,"sec":"Consumer Staples","co":"Procter & Gamble"},{"t":"PGR","x":14.7,"y":17.0,"r":1.09,"sec":"Financials","co":"Progressive Corp."},{"t":"PHM","x":12.9,"y":10.0,"r":1.7,"sec":"Consumer Discretionary","co":"Pulte Homes Inc."},{"t":"PM","x":19.9,"y":52.0,"r":0.86,"sec":"Consumer Staples","co":"Philip Morris International"},{"t":"PNC","x":12.7,"y":9.0,"r":1.12,"sec":"Financials","co":"PNC Financial Services"},{"t":"PNR","x":14.6,"y":2.0,"r":1.88,"sec":"Industrials","co":"Pentair Ltd."},{"t":"PNW","x":16.4,"y":10.0,"r":1.14,"sec":"Utilities","co":"Pinnacle West Capital"},{"t":"PPG","x":19.1,"y":28.0,"r":1.53,"sec":"Materials","co":"PPG Industries"},{"t":"PPL","x":33.8,"y":7.0,"r":1.11,"sec":"Utilities","co":"PPL Corp."},{"t":"PRU","x":6.6,"y":13.0,"r":1.23,"sec":"Financials","co":"Prudential Financial"},{"t":"PSX","x":10.5,"y":18.0,"r":1.38,"sec":"Energy","co":"Phillips 66"},{"t":"PWR","x":12.7,"y":10.0,"r":2.95,"sec":"Industrials","co":"Quanta Services Inc."},{"t":"PX","x":19.0,"y":35.0,"r":1.13,"sec":"Materials","co":"Praxair Inc."},{"t":"PYPL","x":36.2,"y":9.0,"r":1.93,"sec":"Information Technology","co":"PayPal"},{"t":"R","x":9.9,"y":15.0,"r":1.95,"sec":"Industrials","co":"Ryder System"},{"t":"RCL","x":33.4,"y":8.0,"r":1.56,"sec":"Consumer Discretionary","co":"Royal Caribbean Cruises Ltd"},{"t":"REGN","x":88.0,"y":17.0,"r":1.8,"sec":"Health Care","co":"Regeneron"},{"t":"RHI","x":17.3,"y":36.0,"r":1.14,"sec":"Industrials","co":"Robert Half International"},{"t":"ROP","x":27.4,"y":13.0,"r":1.06,"sec":"Industrials","co":"Roper Industries"},{"t":"RRC","x":93.1,"y":26.0,"r":3.71,"sec":"Energy","co":"Range Resources Corp."},{"t":"RSG","x":20.6,"y":10.0,"r":0.84,"sec":"Industrials","co":"Republic Services Inc"},{"t":"SCG","x":11.6,"y":14.0,"r":1.27,"sec":"Utilities","co":"SCANA Corp"},{"t":"SCHW","x":31.7,"y":11.0,"r":1.46,"sec":"Financials","co":"Charles Schwab Corporation"},{"t":"SE","x":82.5,"y":3.0,"r":2.03,"sec":"Energy","co":"Spectra Energy Corp."},{"t":"SEE","x":27.4,"y":43.0,"r":1.58,"sec":"Materials","co":"Sealed Air"},{"t":"SHW","x":22.8,"y":121.0,"r":1.43,"sec":"Materials","co":"Sherwin-Williams"},{"t":"SNI","x":11.8,"y":40.0,"r":1.77,"sec":"Consumer Discretionary","co":"Scripps Networks Interactive Inc."},{"t":"SO","x":18.0,"y":11.0,"r":0.9,"sec":"Utilities","co":"Southern Co."},{"t":"SPG","x":33.1,"y":48.0,"r":1.14,"sec":"Real Estate","co":"Simon Property Group Inc"},{"t":"SRCL","x":39.9,"y":10.0,"r":1.2,"sec":"Industrials","co":"Stericycle Inc"},{"t":"SRE","x":17.3,"y":11.0,"r":1.13,"sec":"Utilities","co":"Sempra Energy"},{"t":"STI","x":11.8,"y":8.0,"r":1.44,"sec":"Financials","co":"SunTrust Banks"},{"t":"STT","x":14.7,"y":9.0,"r":1.45,"sec":"Financials","co":"State Street Corp."},{"t":"SWKS","x":18.2,"y":25.0,"r":2.02,"sec":"Information Technology","co":"Skyworks Solutions"},{"t":"SYF","x":11.4,"y":18.0,"r":1.83,"sec":"Financials","co":"Synchrony Financial"},{"t":"SYK","x":24.3,"y":17.0,"r":1.14,"sec":"Health Care","co":"Stryker Corp."},{"t":"T","x":14.5,"y":11.0,"r":0.86,"sec":"Telecommunications Services","co":"AT&T Inc"},{"t":"TAP","x":48.4,"y":5.0,"r":1.22,"sec":"Consumer Staples","co":"Molson Coors Brewing Company"},{"t":"TDC","x":74.6,"y":25.0,"r":2.73,"sec":"Information Technology","co":"Teradata Corp."},{"t":"TGNA","x":12.5,"y":21.0,"r":1.8,"sec":"Consumer Discretionary","co":"Tegna, Inc."},{"t":"TMK","x":13.6,"y":13.0,"r":1.02,"sec":"Financials","co":"Torchmark Corp."},{"t":"TMO","x":28.6,"y":9.0,"r":1.25,"sec":"Health Care","co":"Thermo Fisher Scientific"},{"t":"TRIP","x":61.8,"y":14.0,"r":1.58,"sec":"Consumer Discretionary","co":"TripAdvisor"},{"t":"TRV","x":10.3,"y":15.0,"r":0.96,"sec":"Financials","co":"The Travelers Companies Inc."},{"t":"TSCO","x":28.2,"y":29.0,"r":1.43,"sec":"Consumer Discretionary","co":"Tractor Supply Company"},{"t":"TSN","x":24.1,"y":13.0,"r":1.59,"sec":"Consumer Staples","co":"Tyson Foods"},{"t":"TSO","x":8.4,"y":30.0,"r":1.85,"sec":"Energy","co":"Tesoro Petroleum Co."},{"t":"TSS","x":25.1,"y":20.0,"r":1.58,"sec":"Information Technology","co":"Total System Services"},{"t":"TXN","x":19.2,"y":30.0,"r":1.26,"sec":"Information Technology","co":"Texas Instruments"},{"t":"UAA","x":20.8,"y":14.0,"r":1.76,"sec":"Consumer Discretionary","co":"Under Armour"},{"t":"UAL","x":2.9,"y":82.0,"r":1.75,"sec":"Industrials","co":"United Continental Holdings"},{"t":"UDR","x":28.9,"y":12.0,"r":1.16,"sec":"Real Estate","co":"UDR Inc"},{"t":"UHS","x":17.3,"y":16.0,"r":2.05,"sec":"Health Care","co":"Universal Health Services, Inc."},{"t":"UNH","x":19.3,"y":17.0,"r":1.48,"sec":"Health Care","co":"United Health Group Inc."},{"t":"UNM","x":9.5,"y":10.0,"r":1.1,"sec":"Financials","co":"Unum Group"},{"t":"UNP","x":14.2,"y":23.0,"r":1.43,"sec":"Industrials","co":"Union Pacific"},{"t":"UPS","x":17.9,"y":196.0,"r":0.83,"sec":"Industrials","co":"United Parcel Service"},{"t":"UTX","x":11.0,"y":28.0,"r":0.95,"sec":"Industrials","co":"United Technologies"},{"t":"VAR","x":19.6,"y":24.0,"r":1.03,"sec":"Health Care","co":"Varian Medical Systems"},{"t":"VLO","x":8.8,"y":19.0,"r":1.63,"sec":"Energy","co":"Valero Energy"},{"t":"VMC","x":57.2,"y":5.0,"r":1.85,"sec":"Materials","co":"Vulcan Materials"},{"t":"VNO","x":27.7,"y":11.0,"r":1.02,"sec":"Real Estate","co":"Vornado Realty Trust"},{"t":"VRSK","x":25.0,"y":37.0,"r":1.45,"sec":"Industrials","co":"Verisk Analytics"},{"t":"VRSN","x":26.6,"y":35.0,"r":1.38,"sec":"Information Technology","co":"Verisign Inc."},{"t":"VRTX","x":39.6,"y":59.0,"r":2.46,"sec":"Health Care","co":"Vertex Pharmaceuticals Inc"},{"t":"VTR","x":44.8,"y":4.0,"r":1.45,"sec":"Real Estate","co":"Ventas Inc"},{"t":"VZ","x":10.6,"y":109.0,"r":0.84,"sec":"Telecommunications Services","co":"Verizon Communications"},{"t":"WAT","x":23.6,"y":23.0,"r":1.04,"sec":"Health Care","co":"Waters Corporation"},{"t":"WEC","x":21.7,"y":7.0,"r":1.1,"sec":"Utilities","co":"Wec Energy Group Inc"},{"t":"WFC","x":13.0,"y":12.0,"r":0.97,"sec":"Financials","co":"Wells Fargo"},{"t":"WHR","x":14.8,"y":17.0,"r":2.4,"sec":"Consumer Discretionary","co":"Whirlpool Corp."},{"t":"WM","x":32.1,"y":14.0,"r":0.94,"sec":"Industrials","co":"Waste Management Inc."},{"t":"WMB","x":93.1,"y":9.0,"r":3.72,"sec":"Energy","co":"Williams Cos."},{"t":"WU","x":11.0,"y":60.0,"r":1.27,"sec":"Information Technology","co":"Western Union Co"},{"t":"WY","x":33.7,"y":10.0,"r":1.34,"sec":"Real Estate","co":"Weyerhaeuser Corp."},{"t":"WYN","x":14.0,"y":64.0,"r":1.33,"sec":"Consumer Discretionary","co":"Wyndham Worldwide"},{"t":"WYNN","x":35.9,"y":174.0,"r":3.79,"sec":"Consumer Discretionary","co":"Wynn Resorts Ltd"},{"t":"XEC","x":93.1,"y":86.0,"r":2.4,"sec":"Energy","co":"Cimarex Energy"},{"t":"XEL","x":18.5,"y":9.0,"r":1.01,"sec":"Utilities","co":"Xcel Energy Inc"},{"t":"XL","x":9.3,"y":10.0,"r":0.99,"sec":"Financials","co":"XL Capital"},{"t":"XOM","x":20.2,"y":9.0,"r":1.37,"sec":"Energy","co":"Exxon Mobil Corp."},{"t":"XRAY","x":34.0,"y":11.0,"r":1.01,"sec":"Health Care","co":"Dentsply Sirona"},{"t":"XRX","x":25.3,"y":5.0,"r":1.87,"sec":"Information Technology","co":"Xerox Corp."},{"t":"XYL","x":19.4,"y":16.0,"r":1.17,"sec":"Industrials","co":"Xylem Inc."},{"t":"YHOO","x":29.0,"y":15.0,"r":1.84,"sec":"Information Technology","co":"Yahoo Inc."},{"t":"YUM","x":17.7,"y":142.0,"r":1.48,"sec":"Consumer Discretionary","co":"Yum! Brands Inc"},{"t":"ZION","x":22.8,"y":4.0,"r":1.47,"sec":"Financials","co":"Zions Bancorp"},{"t":"ZTS","x":70.5,"y":32.0,"r":1.61,"sec":"Health Care","co":"Zoetis"}];
+
+const SCOLS = {'Industrials':'#00d4ff','Health Care':'#a78bfa','Information Technology':'#f5a623','Consumer Staples':'#00e676','Utilities':'#818cf8','Financials':'#38bdf8','Real Estate':'#fb923c','Materials':'#34d399','Consumer Discretionary':'#f472b6','Energy':'#facc15','Telecommunications Services':'#e879f9'};
+const SECS = Object.keys(SS);
+const sColors = SECS.map(s => SCOLS[s]||'#fff');
+
+Chart.defaults.color='#8899b4';Chart.defaults.borderColor='rgba(255,255,255,0.045)';
+Chart.defaults.font.family="'Inter',sans-serif";
+
+// Date
+document.getElementById('hdrDate').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+
+// Counter animation
+function counter(el,target,dec,dur=1800){
+  let start=null;
+  (function step(ts){
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    el.textContent=(e*target).toFixed(dec);
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=target.toFixed(dec);
+  })(performance.now());
+}
+document.querySelectorAll('.ctr').forEach(el=>counter(el,+el.dataset.t,+el.dataset.d));
+
+// Helpers
+const fmtB=n=>'$'+(n/1e9).toFixed(1)+'B';
+
+// CHART 1: Donut
+new Chart(document.getElementById('donut'),{type:'doughnut',data:{labels:SECS,datasets:[{data:SECS.map(s=>SS[s].count),backgroundColor:sColors.map(c=>c+'22'),borderColor:sColors,borderWidth:2,hoverBackgroundColor:sColors.map(c=>c+'44'),hoverBorderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:'67%',plugins:{legend:{position:'right',labels:{font:{size:10},padding:7,boxWidth:9,boxHeight:9,color:'#8899b4'}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed} (${((ctx.parsed/340)*100).toFixed(1)}%)`}}}}});
+
+// CHART 2: Top 10 NI
+const t10=TOP20.slice(0,10);
+const niColors=['#00d4ff','#38bdf8','#a78bfa','#e879f9','#38bdf8','#facc15','#38bdf8','#e879f9','#f5a623','#f5a623'];
+new Chart(document.getElementById('topNI'),{type:'bar',data:{labels:t10.map(s=>s.ticker),datasets:[{label:'Net Income ($B)',data:t10.map(s=>(s.netIncome/1e9).toFixed(2)),backgroundColor:niColors.map(c=>c+'30'),borderColor:niColors,borderWidth:1.5,borderRadius:6,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtB(ctx.parsed.x*1e9)}`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'$'+v+'B',font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:11,weight:'600'},color:'#00d4ff'}}}}});
+
+// CHART 3: Sector Price Change
+const pcData=SECS.map(s=>SS[s].avgPriceChange);
+const shortSec=s=>s==='Telecommunications Services'?'Telecom':s.split(' ').slice(-1)[0];
+new Chart(document.getElementById('sectorPC'),{type:'bar',data:{labels:SECS.map(shortSec),datasets:[{label:'Avg Price Change %',data:pcData,backgroundColor:pcData.map(v=>v>=0?'rgba(0,230,118,0.18)':'rgba(255,77,109,0.18)'),borderColor:pcData.map(v=>v>=0?'#00e676':'#ff4d6d'),borderWidth:1.5,borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.parsed.y.toFixed(2)}% avg 13w`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9},maxRotation:45}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>v+'%',font:{size:10}}}}}});
+
+// CHART 4: Scatter
+const sDatasets=Object.keys(SCOLS).map(sec=>({label:sec,data:SCATTER.filter(d=>d.sec===sec).map(d=>({x:d.x,y:d.y,r:Math.max(3,d.r*4),t:d.t})),backgroundColor:(SCOLS[sec]||'#fff')+'55',borderColor:SCOLS[sec]||'#fff',borderWidth:1,pointRadius:5}));
+new Chart(document.getElementById('scatter'),{type:'bubble',data:{datasets:sDatasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:9},padding:5,boxWidth:8,boxHeight:8}},tooltip:{callbacks:{label:ctx=>[` ${ctx.raw.t}: P/E ${ctx.raw.x}x, ROE ${ctx.raw.y}%`,` Vol σ: ${(ctx.raw.r/4).toFixed(2)}`]}}},scales:{x:{title:{display:true,text:'P/E Ratio',color:'#8899b4',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'},ticks:{font:{size:10}}},y:{title:{display:true,text:'ROE (%)',color:'#8899b4',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'},ticks:{font:{size:10}}}}}});
+
+// CHART 5: Sector ROE + PE
+new Chart(document.getElementById('sectorRoe'),{type:'bar',data:{labels:SECS.map(s=>s.replace('Telecommunications Services','Telecom').split(' ').slice(0,2).join(' ')),datasets:[{label:'Avg ROE (%)',data:SECS.map(s=>SS[s].avgROE),backgroundColor:'rgba(0,212,255,0.2)',borderColor:'#00d4ff',borderWidth:1.5,borderRadius:4,yAxisID:'y'},{label:'Avg P/E (x)',data:SECS.map(s=>SS[s].avgPE),backgroundColor:'rgba(245,166,35,0.2)',borderColor:'#f5a623',borderWidth:1.5,borderRadius:4,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},padding:8,boxWidth:9,boxHeight:9}}},scales:{x:{grid:{display:false},ticks:{font:{size:9},maxRotation:40}},y:{position:'left',grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>v+'%',font:{size:10},color:'#00d4ff'}},y1:{position:'right',grid:{display:false},ticks:{callback:v=>v+'x',font:{size:10},color:'#f5a623'}}}}});
+
+// CHART 6: Sector NI
+new Chart(document.getElementById('sectorNI'),{type:'bar',data:{labels:SECS.map(s=>s.replace('Telecommunications Services','Telecom').split(' ').slice(0,2).join(' ')),datasets:[{label:'Net Income ($B)',data:SECS.map(s=>SS[s].totalNetIncome),backgroundColor:sColors.map(c=>c+'28'),borderColor:sColors,borderWidth:1.5,borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` $${ctx.parsed.y}B`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9},maxRotation:40}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'$'+v+'B',font:{size:10}}}}}});
+
+// CHART 7: Radar volatility
+const volMap={},volCnt={};
+SCATTER.forEach(d=>{volMap[d.sec]=(volMap[d.sec]||0)+d.r;volCnt[d.sec]=(volCnt[d.sec]||0)+1});
+new Chart(document.getElementById('radar'),{type:'radar',data:{labels:SECS.map(s=>s.replace('Telecommunications Services','Telecom').split(' ').slice(0,2).join(' ')),datasets:[{label:'Avg Volatility (σ)',data:SECS.map(s=>volMap[s]?(volMap[s]/volCnt[s]).toFixed(3):0),backgroundColor:'rgba(167,139,250,0.12)',borderColor:'#a78bfa',borderWidth:2,pointBackgroundColor:'#a78bfa',pointBorderColor:'rgba(255,255,255,.5)',pointRadius:4,pointHoverRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}},tooltip:{callbacks:{label:ctx=>` σ = ${(+ctx.parsed.r).toFixed(3)}`}}},scales:{r:{grid:{color:'rgba(255,255,255,0.06)'},angleLines:{color:'rgba(255,255,255,0.06)'},pointLabels:{font:{size:9},color:'#8899b4'},ticks:{font:{size:8},color:'#4a5a75',backdropColor:'transparent'}}}}});
+
+// MOVERS
+function renderMovers(id,arr,pos){
+  const el=document.getElementById(id);
+  arr.forEach(s=>{
+    const d=document.createElement('div');d.className='mv';
+    const pct=s.priceChange.toFixed(2);
+    d.innerHTML=`<div class="mv-l"><div class="mv-tk">${s.ticker}</div><div class="mv-co">${s.company}</div></div><div class="mv-pct ${pos?'pos':'neg'}">${pos?'+':''}${pct}%</div>`;
+    el.appendChild(d);
+  });
+}
+renderMovers('gainers',GAINERS,true);
+renderMovers('losers',LOSERS,false);
+
+// TOP 20 TABLE
+const tb=document.getElementById('t20');
+TOP20.forEach((s,i)=>{
+  const tr=document.createElement('tr');
+  const pc=s.priceChange,pcS=(pc>=0?'+':'')+pc.toFixed(2)+'%',pcC=pc>=0?'pos':'neg';
+  tr.innerHTML=`<td class="rk">${i+1}</td><td><span class="tk">${s.ticker}</span></td><td style="color:var(--text2);max-width:150px;overflow:hidden;text-overflow:ellipsis">${s.company}</td><td><span class="sec-tag">${s.sector.split(' ').pop()}</span></td><td class="mono gold">${fmtB(s.netIncome)}</td><td class="mono">${s.pe.toFixed(1)}x</td><td class="mono">$${s.eps.toFixed(2)}</td><td class="mono ${pcC}">${pcS}</td>`;
+  tb.appendChild(tr);
+});
+</script>
+</body>
+</html>
